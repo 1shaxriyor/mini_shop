@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load shop_filters %}
+
+{% block title %}Savat — Mini Shop{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="bi bi-cart3"></i> Savatim</h1>
+    <a href="{% url 'products:home' %}" class="btn btn-sm btn-outline-dark">
+        <i class="bi bi-arrow-left"></i> Xaridni davom ettirish
+    </a>
+</div>
+
+{% if not telegram_ready %}
+    <div class="alert alert-warning small">
+        <i class="bi bi-exclamation-triangle"></i>
+        <strong>Diqqat:</strong> Telegram sozlamalari to'ldirilmagan.
+        <code>.env</code> faylida <code>TELEGRAM_BOT_TOKEN</code> va <code>TELEGRAM_CHAT_ID</code>
+        ni ko'rsating, aks holda buyurtma yuborilmaydi.
+    </div>
+{% elif telegram_dry_run %}
+    <div class="alert alert-info small">
+        <i class="bi bi-info-circle"></i>
+        <strong>Test rejimi:</strong> <code>TELEGRAM_DRY_RUN=1</code> yoqilgan — xabar yuborilmaydi,
+        faqat server jurnaliga yoziladi. Haqiqiy yuborish uchun <code>.env</code> da uni <code>0</code> qiling.
+    </div>
+{% endif %}
+
+{% if items %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 88px;">Rasm</th>
+                                <th>Mahsulot</th>
+                                <th>Narx</th>
+                                <th style="width: 150px;">Miqdor</th>
+                                <th class="text-end">Jami</th>
+                                <th style="width: 56px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                                <tr>
+                                    <td>
+                                        {% if item.product.image %}
+                                            <img src="{{ item.product.image.url }}" class="cart-thumb"
+                                                 alt="{{ item.product.name }}">
+                                        {% else %}
+                                            <div class="cart-thumb d-flex align-items-center justify-content-center">
+                                                <i class="bi bi-image text-secondary"></i>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'products:product_detail' item.product.pk %}"
+                                           class="text-decoration-none fw-semibold">{{ item.product.name }}</a>
+                                        <div class="small text-muted">{{ item.product.category.name }}</div>
+                                    </td>
+                                    <td class="text-nowrap">{{ item.price|som }} so'm</td>
+                                    <td>
+                                        <form method="post"
+                                              action="{% url 'cart:cart_update' item.pk %}"
+                                              class="d-flex gap-1">
+                                            {% csrf_token %}
+                                            <input type="number" name="quantity" value="{{ item.quantity }}"
+                                                   min="1" max="99" class="form-control form-control-sm"
+                                                   style="width: 76px;">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                                    title="Miqdorni yangilash">
+                                                <i class="bi bi-arrow-repeat"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                    <td class="text-end text-nowrap fw-semibold">{{ item.total|som }} so'm</td>
+                                    <td class="text-end">
+                                        <form method="post"
+                                              action="{% url 'cart:cart_remove' item.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    title="O'chirish">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Buyurtma</h2>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Mahsulotlar soni</span>
+                        <span class="fw-semibold">{{ cart.total_quantity }} dona</span>
+                    </div>
+                    <div class="d-flex justify-content-between border-top pt-2 mb-3">
+                        <span class="h5 mb-0">Umumiy</span>
+                        <span class="h5 mb-0 price-tag">{{ cart.total_price|som }} so'm</span>
+                    </div>
+
+                    <form method="post" action="{% url 'cart:cart_buy' %}">
+                        {% csrf_token %}
+
+                        {% for field in checkout_form %}
+                            <div class="mb-3">
+                                <label class="form-label small" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+
+                        <button type="submit" class="btn btn-success w-100 fw-semibold"
+                                onclick="return confirm('Buyurtma Telegram guruhiga yuboriladi. Davom etamizmi?');">
+                            <i class="bi bi-bag-check"></i> Sotib olish
+                        </button>
+                    </form>
+
+                    <p class="small text-muted mt-3 mb-0">
+                        Tugmani bosgach savat yopiladi va bo'sh savat avtomatik ochiladi.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <i class="bi bi-cart-x fs-1 d-block mb-2"></i>
+        <p class="mb-1">Savatingiz bo'sh.</p>
+        <a href="{% url 'products:home' %}" class="btn btn-dark mt-3">
+            <i class="bi bi-bag"></i> Mahsulotlarni ko'rish
+        </a>
+    </div>
+{% endif %}
+
+{% if request.session.last_order_message %}
+    <details class="mt-4">
+        <summary class="text-muted small">Oxirgi yuborilgan buyurtma matni</summary>
+        <pre class="bg-dark text-white p-3 rounded small mt-2 mb-0">{{ request.session.last_order_message }}</pre>
+    </details>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load shop_filters %}
+
+{% block title %}Mahsulotlar — Mini Shop{% endblock %}
+
+{% block content %}
+<div class="row align-items-end g-3 mb-4">
+    <div class="col-lg-7">
+        <h1 class="h3 mb-1">Mahsulotlar</h1>
+        <p class="text-muted mb-0">
+            {% if selected_category %}
+                <strong>{{ selected_category.name }}</strong> kategoriyasi
+            {% else %}
+                Barcha kategoriyalar
+            {% endif %}
+            — jami {{ page_obj.paginator.count }} ta mahsulot
+        </p>
+    </div>
+    <div class="col-lg-5">
+        <form method="get" class="d-flex gap-2">
+            <input type="search" name="q" value="{{ query }}" class="form-control"
+                   placeholder="Mahsulot nomi bo'yicha qidirish...">
+            {% if selected_category %}
+                <input type="hidden" name="category" value="{{ selected_category.pk }}">
+            {% endif %}
+            <button type="submit" class="btn btn-dark text-nowrap">
+                <i class="bi bi-search"></i> Qidirish
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'products:home' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+       class="btn btn-sm {% if not selected_category %}btn-dark{% else %}btn-outline-dark{% endif %}">
+        Barchasi
+    </a>
+    {% for category in categories %}
+        <a href="{% url 'products:home' %}?category={{ category.pk }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
+           class="btn btn-sm {% if selected_category and selected_category.pk == category.pk %}btn-dark{% else %}btn-outline-dark{% endif %}">
+            {{ category.name }}
+        </a>
+    {% endfor %}
+</div>
+
+{% if products %}
+    <div class="row g-4">
+        {% for product in products %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card h-100 product-card border-0 shadow-sm">
+                    <a href="{% url 'products:product_detail' product.pk %}">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" class="product-img" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="product-img-placeholder"><i class="bi bi-image"></i></div>
+                        {% endif %}
+                    </a>
+
+                    <div class="card-body d-flex flex-column">
+                        <span class="badge bg-light text-dark border align-self-start mb-2">
+                            {{ product.category.name }}
+                        </span>
+
+                        <h2 class="h6 card-title mb-1">
+                            <a href="{% url 'products:product_detail' product.pk %}"
+                               class="text-decoration-none text-dark">{{ product.name }}</a>
+                        </h2>
+
+                        <p class="card-text small text-muted flex-grow-1 mb-2">
+                            {{ product.short_description|default:"—" }}
+                        </p>
+
+                        <div class="price-tag fs-5 mb-2">{{ product.price|som }} so'm</div>
+
+                        {% if user.is_authenticated and user.is_client_role %}
+                            <form method="post" action="{% url 'cart:cart_add' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="product_id" value="{{ product.pk }}">
+                                <input type="hidden" name="quantity" value="1">
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold">
+                                    <i class="bi bi-cart-plus"></i> Savatga qo'shish
+                                </button>
+                            </form>
+                        {% elif not user.is_authenticated %}
+                            <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}"
+                               class="btn btn-outline-dark btn-sm w-100">
+                                Kirish
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if selected_category %}&amp;category={{ selected_category.pk }}{% endif %}">
+                            &laquo;
+                        </a>
+                    </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if selected_category %}&amp;category={{ selected_category.pk }}{% endif %}">
+                            &raquo;
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="empty-state">
+        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+        <p class="mb-1">Mahsulot topilmadi.</p>
+        {% if query or selected_category %}
+            <a href="{% url 'products:home' %}" class="btn btn-sm btn-outline-dark mt-2">Filtrlarni tozalash</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

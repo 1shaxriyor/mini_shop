@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'products:admin_product_list' %}">Admin panel</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">
+                    {% if mode == "create" %}
+                        <i class="bi bi-plus-circle"></i> Yangi mahsulot qo'shish
+                    {% else %}
+                        <i class="bi bi-pencil-square"></i> Mahsulotni tahrirlash
+                    {% endif %}
+                </h1>
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label class="form-label" for="{{ form.name.id_for_label }}">
+                                {{ form.name.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.name }}
+                            {% for error in form.name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label" for="{{ form.price.id_for_label }}">
+                                {{ form.price.label }} <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                {{ form.price }}
+                                <span class="input-group-text">so'm</span>
+                            </div>
+                            {% for error in form.price.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.category.id_for_label }}">
+                                {{ form.category.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.category }}
+                            {% if not form.category.field.queryset.exists %}
+                                <div class="help-text">
+                                    Kategoriya yo'q —
+                                    <a href="{% url 'products:admin_category_list' %}">avval kategoriya qo'shing</a>.
+                                </div>
+                            {% endif %}
+                            {% for error in form.category.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.image.id_for_label }}">{{ form.image.label }}</label>
+                            {{ form.image }}
+                            {% if form.instance.image %}
+                                <div class="mt-2">
+                                    <img src="{{ form.instance.image.url }}" alt="Joriy rasm"
+                                         style="max-height: 90px;" class="border rounded p-1">
+                                </div>
+                            {% endif %}
+                            <div class="help-text">{{ form.image.help_text }}</div>
+                            {% for error in form.image.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.description.id_for_label }}">
+                                {{ form.description.label }}
+                            </label>
+                            {{ form.description }}
+                            {% for error in form.description.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-warning fw-semibold">
+                            <i class="bi bi-check2"></i>
+                            {% if mode == "create" %}Saqlash{% else %}O'zgarishlarni saqlash{% endif %}
+                        </button>
+                        <a href="{% url 'products:admin_product_list' %}" class="btn btn-outline-secondary">Bekor qilish</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

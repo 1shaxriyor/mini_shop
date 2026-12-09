@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}403 — Ruxsat yo'q{% endblock %}
+
+{% block content %}
+<div class="empty-state">
+    <i class="bi bi-shield-lock fs-1 d-block mb-3 text-warning"></i>
+    <h1 class="h4">403 — Ruxsat yo'q</h1>
+    <p class="mb-3">
+        {% if exception %}{{ exception }}{% else %}Bu sahifaga kirish huquqingiz yo'q.{% endif %}
+    </p>
+    <a href="{% url 'products:home' %}" class="btn btn-dark">Bosh sahifaga qaytish</a>
+</div>
+{% endblock %}

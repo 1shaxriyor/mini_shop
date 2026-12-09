@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}404 — Sahifa topilmadi{% endblock %}
+
+{% block content %}
+<div class="empty-state">
+    <i class="bi bi-compass fs-1 d-block mb-3 text-secondary"></i>
+    <h1 class="h4">404 — Sahifa topilmadi</h1>
+    <p class="mb-3">Siz izlagan sahifa mavjud emas yoki ko'chirilgan.</p>
+    <a href="{% url 'products:home' %}" class="btn btn-dark">Bosh sahifaga qaytish</a>
+</div>
+{% endblock %}

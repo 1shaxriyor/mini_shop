@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/products/
+
+# Muhit o'zgaruvchilari (maxfiy!)
+.env
+
+# Muharrirlar / OS
+.DS_Store
+.idea/
+.vscode/

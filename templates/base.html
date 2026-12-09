@@ -1,0 +1,101 @@
+{% load static %}<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Mini Shop{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'products:home' %}">
+            <i class="bi bi-bag-heart"></i> Mini Shop
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Menyu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'products:home' %}">Mahsulotlar</a>
+                </li>
+                {% if user.is_authenticated and user.is_admin_role %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'products:admin_product_list' %}">Admin panel</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'products:admin_category_list' %}">Kategoriyalar</a>
+                    </li>
+                {% endif %}
+            </ul>
+
+            <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                {% if user.is_authenticated and user.is_client_role %}
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="{% url 'cart:cart_detail' %}">
+                            <i class="bi bi-cart3"></i> Savat
+                            {% if nav_cart_count %}
+                                <span class="badge rounded-pill bg-warning text-dark">{{ nav_cart_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <span class="navbar-text small">
+                            <i class="bi bi-person-circle"></i> {{ user.display_name }}
+                            <span class="badge bg-secondary">{{ user.get_role_display }}</span>
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-light">Chiqish</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'accounts:login' %}">Kirish</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-sm btn-warning" href="{% url 'accounts:register' %}">Ro'yxatdan o'tish</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="flex-grow-1">
+    <div class="container py-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Yopish"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<footer class="bg-dark text-white-50 py-3 mt-auto">
+    <div class="container small d-flex flex-column flex-sm-row justify-content-between gap-1">
+        <span>&copy; {% now "Y" %} Mini Shop — Django + Bootstrap</span>
+        <span>Buyurtmalar Telegram guruhiga yuboriladi</span>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
